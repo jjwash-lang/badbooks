@@ -20,7 +20,7 @@
     const read = s => { let v; try { v = JSON.parse(s.val().j); } catch { return; } if (!v || typeof v !== 'object' || GAME !== '*' && v.G !== GAME) return; if (s.key !== me) { peers.set(s.key, v); fire(); } };
     all.on('child_added', read); all.on('child_changed', read); all.on('child_removed', s => { if (peers.delete(s.key)) fire(); });
     await new Promise(y => { const t = setTimeout(y, 9000); db.ref('.info/connected').on('value', s => { up = !!s.val(); ups.forEach(f => f(up)); if (up) { clearTimeout(t); mine.onDisconnect().remove().then(write, write); y(); } room.up = up; }); });
-    if (!up) throw Error('no connection');
+    if (!up) { all.off(); db.ref('.info/connected').off(); throw Error('no connection'); }
     addEventListener('pagehide', () => { mine.remove().catch(() => { }); }); addEventListener('pageshow', e => { if (e.persisted) write(); });
     return room;
     function presence(q) { for (const k in q) q[k] == null ? delete p[k] : p[k] = q[k]; peers.set(me, JSON.parse(JSON.stringify(p))); fire(); if (!wait) wait = setTimeout(write, Math.max(0, 120 - (Date.now() - last))); return Promise.resolve(); }
