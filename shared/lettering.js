@@ -1,9 +1,9 @@
 (function (root) {
   const cv = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, w); c.height = Math.max(1, h); return c; };
   /* --- old type, made of pixels: a real serif face drawn very small with hard edges --- */
-  const typeCache = new Map();
+  const typeCache = new Map(), scale = cv(1, 1).getContext('2d'), widthOf = (t, s) => { scale.font = `700 ${s}px "Playfair Display",Georgia,serif`; return scale.measureText(t).width; }; // the width tells whether the real face is there yet
   function type(text, size, color, under, cut) {
-    const id = [text, size, color, under, cut, document.fonts?.check(`700 ${size}px "Playfair Display"`)].join('|'); if (typeCache.has(id)) return typeCache.get(id);
+    const id = [text, size, color, under, cut, widthOf(text, size)].join('|'); if (typeCache.has(id)) return typeCache.get(id);
     const f = `700 ${size}px "Playfair Display",Georgia,serif`, m = cv(1, 1).getContext('2d'); m.font = f; const w = Math.ceil(m.measureText(text).width) + 6, h = Math.ceil(size * 1.32), a = cv(w, h), x = a.getContext('2d', { willReadFrequently: true });
     x.font = f; x.fillText(text, 2, Math.round(size * .98)); const d = x.getImageData(0, 0, w, h), hit = new Uint8Array(w * h); for (let i = 0; i < hit.length; i++) hit[i] = d.data[i * 4 + 3] > (cut ?? (size > 24 && under == null ? 100 : 66)) ? 1 : 0;
     const out = cv(w, h + (under ? 2 : 0)), y = out.getContext('2d'); if (under) { y.fillStyle = under; for (let i = 0; i < hit.length; i++) if (hit[i]) y.fillRect(i % w, (i / w | 0) + 1, 1, 2); } y.fillStyle = color; for (let i = 0; i < hit.length; i++) if (hit[i]) y.fillRect(i % w, i / w | 0, 1, 1);

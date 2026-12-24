@@ -3,7 +3,7 @@
 (function (root) {
   const KEY = 'club-snd'; let on = true, c = null, out, noise, sea = null, gull = 0; try { on = localStorage[KEY] !== 'off'; } catch { } const fns = new Set(), R = Math.random;
   function wake() {
-    if (!on) return; if (c) { if (c.state === 'suspended' && !document.hidden) c.resume(); return; } const A = root.AudioContext || root.webkitAudioContext; if (!A) return;
+    if (!on) return; if (c) { if (c.state !== 'running' && !document.hidden) c.resume(); return; } const A = root.AudioContext || root.webkitAudioContext; if (!A) return;
     c = new A(); out = c.createGain(); out.gain.value = .9; const lim = c.createDynamicsCompressor(); lim.threshold.value = -14; lim.ratio.value = 6; out.connect(lim); lim.connect(c.destination);
     noise = c.createBuffer(1, c.sampleRate * 5, c.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = R() * 2 - 1; if (want) shore();
   }
@@ -31,12 +31,17 @@
     crack: t => { puff(t, .05, 3000, 1200, .6, .5); tone(t, 210, 60, .16, .4, 'square'); puff(t + .07, .09, 1800, 700, .8, .3); [0, .09, .18, .3].forEach((d, i) => tone(t + .46 + d, [392, 494, 587, 784][i], [392, 494, 587, 784][i], .7, .075)); },
     stamp: t => { tone(t, 170, 62, .12, .4); puff(t, .05, 900, 400, .7, .22); },
     show: t => { [0, .1, .2, .34].forEach((d, i) => { const f = [523, 659, 784, 1047][i]; tone(t + d, f, f, .6, .09); tone(t + d, f / 2, f / 2, .5, .05); }); },
+    whoosh: t => { puff(t, .75, 300, 1500, .6, .2); puff(t + .3, .7, 1600, 420, .5, .12); }, // a curtain of clouds, water or leaves
+    plop: t => { tone(t, 260, 760, .07, .16, 'sine'); puff(t + .02, .16, 1500, 600, .8, .1); tone(t + .13, 420, 980, .05, .06, 'sine'); },
+    rustle: t => { for (let i = 0; i < 5; i++) puff(t + i * .055 + R() * .02, .09, 2600 + R() * 1400, 1700, .9, .085 - i * .012); },
+    whale: t => { tone(t, 150, 92, .9, .16, 'sine'); tone(t + .75, 96, 210, 1.1, .13, 'sine'); tone(t + 1.75, 205, 120, .8, .08, 'sine'); puff(t, .5, 900, 2600, .7, .06); },
+    star: t => { [1319, 1760, 2093, 2637].forEach((f, i) => tone(t + i * .055, f, f, .5, .03, 'sine')); puff(t, .5, 5200, 2200, 1.2, .03); },
     tick: t => tone(t, 620, 520, .05, .07), knock: t => { tone(t, 240, 120, .08, .24); tone(t + .12, 230, 110, .08, .2); },
   };
   const play = f => { if (on && c?.state === 'running' && !document.hidden) try { f(c.currentTime + .01); } catch { } };
-  root.Tune = { get on() { return on; }, hush() { let said; try { said = localStorage[KEY]; } catch { } if (said || !on) return; on = false; c?.suspend(); fns.forEach(f => f()); }, // in company, and nobody has asked for sound: stay quiet, because microphones are open
-     play(k) { S[k] && play(S[k]); }, voice(k) { VOICE[k] && play(VOICE[k]); }, sea() { want = true; if (c) shore(); }, flip() { on = !on; try { localStorage[KEY] = on ? 'on' : 'off'; } catch { } if (on) wake(); else c?.suspend(); fns.forEach(f => f()); }, onflip(f) { fns.add(f); f(); }, wake,
+  let lent = false; root.Tune = { get on() { return on; }, get lent() { return lent; }, /* sound for one occasion, without writing it down as a wish */ loan(v) { let q; try { q = localStorage[KEY]; } catch { } if (v ? on || q : !lent) return; lent = v; on = v; if (on) wake(); else c?.suspend(); fns.forEach(f => f()); }, hush() { let said; try { said = localStorage[KEY]; } catch { } if (said || !on) return; on = false; c?.suspend(); fns.forEach(f => f()); }, // in company, and nobody has asked for sound: stay quiet, because microphones are open
+     play(k) { S[k] && play(S[k]); }, voice(k) { if (VOICE[k]) { play(VOICE[k]); root.Music?.dip(1); } }, sea() { want = true; if (c) shore(); }, flip() { on = !on; lent = false; try { localStorage[KEY] = on ? 'on' : 'off'; } catch { } if (on) wake(); else c?.suspend(); fns.forEach(f => f()); }, onflip(f) { fns.add(f); f(); }, wake,
     // the little loudspeaker that turns it all off
     button(b) { this.onflip(() => { b.style.setProperty('--s', root.UI.sign(on ? 'loud' : 'mute')); b.setAttribute('aria-pressed', on); b.setAttribute('aria-label', on ? 'Sound is on. Turn it off' : 'Sound is off. Turn it on'); b.title = on ? 'Sound on' : 'Sound off'; }); b.onclick = () => this.flip(); } };
-  addEventListener('pointerdown', wake, true); addEventListener('keydown', wake, true); document.addEventListener('visibilitychange', () => { if (!c) return; document.hidden ? c.suspend() : on && c.resume(); });
+  for (const e of ['pointerdown', 'pointerup', 'click', 'keydown']) addEventListener(e, wake, true); document.addEventListener('visibilitychange', () => { if (!c) return; document.hidden ? c.suspend() : on && c.resume(); });
 })(window);
