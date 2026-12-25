@@ -27,7 +27,7 @@
         pad: { on: 'glass', top: 3, vol: .3, pan: .1, room: .6, night: [.8, 1], play: 'hold' },
         whistle: { on: 'whistle', vol: .44, pan: .12, room: .4, echo: .2, night: [1, -.6] },
         box: { on: 'box', vol: .5, pan: .25, room: .45, echo: .22, night: [1, .8] },
-        nightbox: { on: 'box', vol: .46, pan: .2, room: .5, echo: .25, night: [-.6, 1] },
+        nightbox: { on: 'box', vol: .46, pan: .06, room: .5, echo: .25, night: [-.6, 1] },
         cello: { on: 'cello', vol: .36, pan: -.2, room: .4, night: [1, .2] },
         reed: { on: 'clarinet', vol: .42, pan: -.1, room: .4, echo: .14, night: [1, .1] },
       },
@@ -58,11 +58,11 @@
 
     /* THE DOOR. A chord that never quite settles, and three notes of the island's tune from the other side. */
     door: {
-      tempo: 60, beat: 1, bar: 8, gain: 0.46, loop: 0,
+      tempo: 60, beat: 1, bar: 8, gain: 0.52, loop: 0,
       parts: {
-        air: { on: 'glass', vol: .42, pan: -.25, room: .8, shimmer: 1, play: 'hold' },
-        low: { on: 'cello', vol: .2, pan: .1, room: .5, play: 'b:7 .' },
-        box: { on: 'box', vol: .42, pan: .25, room: .7, echo: .35, loose: .05 },
+        air: { on: 'glass', vol: .42, pan: -.06, room: .8, shimmer: 1, play: 'hold' },
+        low: { on: 'cello', vol: .2, pan: .05, room: .5, play: 'b:7 .' },
+        box: { on: 'box', vol: .46, pan: .25, room: .7, echo: .35, loose: .05 },
       },
       A: { chords: 'Dadd9 | Gmaj9 | Dadd9 | Gm6', tune: '.:8 | .:2 (f#5:1.5 e5:1.5 b4:3 / f#5:1.5 e5:1.5 d5:3 / .:3 b4:3) | .:8 | .:3 (e5:1.5 d5:1.5 bb4:2 / d5:1.5 bb4:3.5 / .:5)' },
       B: { chords: 'Dadd9 | Em9 | F#m7 | A9sus', tune: '.:2 (f#5:1.5 e5:1.5 a4:3 / a4:1.5 d5:1.5 e5:3) | .:8 | .:3 (e5:1.5 c#5:1.5 a4:2 / c#5:1.5 e5:3.5) | .:8' },
@@ -79,8 +79,8 @@
         pizz: { on: 'pizz', vol: .62, pan: -.1, room: .3 },
         bass: { on: 'bass', vol: .7, pan: -.05, room: .1, play: 'b .:3 f .:3 | b .:3 f . (b . / .:2)' },
         plink: { on: 'pizz', vol: .3, pan: .28, room: .3, play: '.:2 2+3+4 .:3 2+3+4 . | .:2 2+3+4 .:3 (2+3+4 . / 2+3 4)' },
-        clock: { on: 'drum', vol: .26, pan: .45, room: .35, play: 'T .:3 W .:3' },
-        brush: { on: 'drum', vol: .3, pan: -.2, room: .2, play: '.:2 B .:3 B .' },
+        clock: { on: 'drum', vol: .2, pan: .4, room: .4, play: 'T .:3 W .:3' },
+        brush: { on: 'drum', vol: .27, pan: -.2, room: .2, play: '.:2 B .:3 B .' },
         pad: { on: 'glass', top: 3, vol: .2, pan: 0, room: .6, play: 'hold' },
       },
       I: { chords: 'Dm6 | A7', tune: '.:8 | .:2 (a4 . c#5 . e5 . / e5 . c#5 . a4 .)' },
@@ -187,6 +187,40 @@
       form: ['I kal pad drum wind', 'A mar:tune kal low pad drum wind bird:call', 'B mar:tune kal low pad rattle drum wind', 'A flute:tune kal low pad rattle drum wind bird:call', 'C mar:tune-12 kal pad drum wind', 'B flute:tune mar:tune-12 kal low pad rattle drum wind', 'A mar:tune kal low pad drum wind bird:call', 'I kal low pad drum wind'],
     },
 
+    /* THE CINEMA BY THE SEA. "Second Feature". A slow foxtrot for the walk home that nobody wants to take yet: a clarinet that has seen this one before,
+       a music box for the projector, and a bridge that nearly remembers another tune. It is quiet enough to think through. */
+    badly: {
+      tempo: 63, beat: 2, bar: 8, swing: .6, gain: 0.58, sigh: .08, loop: 1,
+      parts: {
+        clar: { on: 'clarinet', vol: .44, pan: .14, room: .42, echo: .14 },
+        whistle: { on: 'whistle', vol: .3, pan: -.2, room: .5, echo: .2 },
+        box: { on: 'box', vol: .38, pan: .32, room: .5, echo: .24 },
+        harp: { on: 'harp', vol: .36, pan: -.32, room: .4, echo: .12, play: "1 . 2 3 4 . 3 2 | 1 . 3 (2 4 / 4 3) . (3 2 / 2 3)" },
+        bass: { on: 'bass', vol: .58, pan: 0, room: .1, play: 'b:3 . f:3 . | b:3 . f:2 . (b / f)' },
+        pad: { on: 'glass', top: 3, vol: .24, pan: .05, room: .7, play: 'hold' },
+        cello: { on: 'cello', vol: .3, pan: -.18, room: .42 },
+        brush: { on: 'drum', vol: .2, pan: .2, room: .2, play: '. . B . . . B . | . . B . . H B .' },
+        reel: { on: 'drum', vol: .1, pan: .42, room: .2, play: 'T . T . T . T T' },
+      },
+      I: { chords: 'Fmaj7 | Gm7 C9' },
+      A: {
+        chords: 'Fmaj9 | D7b9 | Gm7 | C9 | Am7 | Dm7 | Gm7 C9 | F69',
+        tune: '. c5 (d5 e5 / e5 d5) a5:3 g5 | f#5:3 eb5 c5:4 | . bb4 c5 d5 g5:3 f5 | e5:3 d5 bb4:4 | . a4 c5 e5 (g5:3 e5 / a5:3 g5) | f5:3 e5 d5:2 a4:2 | (bb4 d5 f5:2 / bb4:2 d5 f5) e5:2 d5:2 | c5:6 .:2',
+        under: 'a3:4 e4:4 | c4:4 f#3:4 | f3:4 bb3:4 | bb3:4 g3:4 | g3:4 c4:4 | c4:4 a3:4 | bb3:4 g3:4 | a3:6 .:2',
+        reply: '.:8 | .:5 (f#5 a5 c6 / c6 a5 f#5) | .:8 | .:5 (g5 bb5 d6 / d6 bb5 g5) | .:8 | .:8 | .:8 | .:3 (c6 a5 f5 d5 . / a5 c6 f5 . .)',
+      },
+      B: {
+        chords: 'Bbmaj7 | Bbm6 | Am7 | D7b9 | Gm9 | Bbm6 | C9sus | C9',
+        tune: 'd5:3 f5 a5:4 | g5:3 f5 db5:4 | c5:3 e5 g5:4 | (f#5:3 e5 eb5:4 / f#5:2 a5 f#5 eb5:4) | d5:3 f5 a5:3 bb5 | g5:3 f5 db5:4 | d5:3 c5 bb4:4 | . c5 d5 e5 g5:2 .:2',
+        under: 'd4:8 | db4:8 | c4:8 | c4:4 f#3:4 | bb3:8 | bb3:4 db4:4 | f3:8 | e3:4 g3:4',
+      },
+      C: { // the reel is changed: only the box and the harp, and somebody whistling in the dark
+        chords: 'Dm9 | G9 | Cmaj7 | Am7 | Dm7 | Bbm6 | Am7 D7b9 | Gm7 C9',
+        tune: 'f5:3 e5 c5:4 | b4:3 a4 d5:4 | e5:3 d5 b4:4 | c5:6 .:2 | f5:3 e5 (c5:4 / a5:3 g5) | g5:3 f5 db5:4 | c5:2 e5:2 eb5:2 c5:2 | bb4:3 d5 c5:2 .:2',
+      },
+      form: ['I harp reel', 'A clar:tune harp bass pad', 'A clar:tune box:reply harp bass pad brush cello:under', 'B whistle:tune cello:under harp bass brush pad', 'A box:tune harp bass pad cello:under', 'C box:tune harp pad reel', 'B clar:tune cello:under harp bass brush pad', 'A whistle:tune box:reply harp bass brush pad cello:under', 'I harp bass pad reel'],
+    },
+
     /* THE RIVER. "Pull". The game's own drum keeps the time, so this one has no drum on the beat: it leaves that place empty. Between races the same tune
        lies in the bottom of the boat with a mandolin. In a race that gets close it goes up a step. */
     oar: {
@@ -196,14 +230,14 @@
         whistle: { on: 'whistle', vol: .4, pan: .2, room: .25, echo: .08 },
         horn: { on: 'horn', vol: .5, pan: -.2, room: .35 },
         crew: { on: 'crew', vol: .56, pan: 0, room: .35 },
-        mando: { on: 'mandolin', vol: .56, pan: .15, room: .35, echo: .16 },
+        mando: { on: 'mandolin', vol: .62, pan: .15, room: .35, echo: .16 },
         cello: { on: 'cello', vol: .36, pan: -.25, room: .4 },
         bass: { on: 'bass', vol: .74, pan: 0, room: .08, play: 'b:2 . b f:2 . f | b:2 . b f:2 (b f / . f)' },
-        slowbass: { on: 'bass', vol: .6, pan: 0, room: .1, play: 'b:5 .:3 | b:3 . f:3 .' },
+        slowbass: { on: 'bass', vol: .66, pan: 0, room: .1, play: 'b:5 .:3 | b:3 . f:3 .' },
         heave: { on: 'squeeze', vol: .19, pan: -.2, room: .2, play: '.:2 2+3+4 .:3 2+3+4 .' },
-        drone: { on: 'glass', top: 3, vol: .3, pan: -.1, room: .6, play: 'hold' },
+        drone: { on: 'glass', top: 3, vol: .34, pan: -.1, room: .6, play: 'hold' },
         stroke: { on: 'drum', vol: .34, pan: .1, room: .2, play: '. . B . . . B .' },
-        pick: { on: 'harp', vol: .4, pan: -.3, room: .35, echo: .1, play: "1 3 2 4 (3 2 / 2 3) 4 3 | 1 2 4 3 2 4 (3 2 / 2 3)" },
+        pick: { on: 'harp', vol: .44, pan: -.24, room: .35, echo: .1, play: "1 3 2 4 (3 2 / 2 3) 4 3 | 1 2 4 3 2 4 (3 2 / 2 3)" },
         shaker: { on: 'drum', vol: .24, pan: .35, room: .15, heat: [-.25, 1], play: 'H . H H . H H .' },
         run: { on: 'pizz', vol: .42, pan: .32, room: .2, heat: [-.45, 1], play: "1' 2' 3' 2' 4' 3' 2' 3' | 1' 3' 2' 3' 4' 3' 2' 1'" },
         toms: { on: 'drum', vol: .5, pan: -.25, room: .25, heat: [-.9, 1], play: '.:3 M . . . M | .:3 M .:2 M M' },
@@ -224,7 +258,7 @@
         tune: 'd4:2 d4 d4 f4:2 d4:2 | d4:2 d4 d4 a4:2 f4:2 | e4:2 e4 e4 g4:2 e4:2 | e4:2 e4 e4 c5:2 g4:2 | f4:2 f4 f4 bb4:2 f4:2 | g4:2 g4 g4 d5:2 bb4:2 | a4:2 a4 a4 e5:2 d5:2 | c#5:2 c#5 c#5 g5:2 e5:2',
         yo: '.:8 | .:4 d3!:2 .:2 | .:8 | .:4 c3!:2 .:2 | bb2:7 . | g3:7 . | a3:7 . | a3!:2 . a3! a3!:2 .:2',
       },
-      form: ['A mando:tune drone slowbass', 'B mando:tune cello:under pick drone slowbass', 'A cello:tune-12 pick drone slowbass', 'C mando:tune drone', 'B whistle:tune pick drone slowbass', 'A mando:tune cello:under pick drone slowbass'],
+      form: ['A mando:tune drone slowbass', 'B mando:tune cello:under pick drone slowbass', 'A cello:tune-12 pick drone slowbass', 'C mando:tune drone slowbass', 'B whistle:tune pick drone slowbass', 'A mando:tune cello:under pick drone slowbass'],
       race: ['A fiddle:tune crew:yo bass heave stroke shaker run toms', 'B whistle:tune horn:under bass heave stroke shaker run toms', 'A fiddle:tune mando:tune horn:under bass heave stroke shaker run toms', 'C horn:tune crew:yo bass heave shaker run toms', 'B whistle:tune fiddle:tune horn:under bass heave stroke shaker run toms', 'A horn:tune fiddle:tune crew:yo bass heave stroke shaker run toms'],
     },
 
@@ -236,7 +270,7 @@
         left: { on: 'felt', pedal: 1, vol: .4, pan: -.15, room: .45, loose: .03, play: "b:2 1 (2 3:4 / 3 2:4) | b:3 (2+3:5 / 1 3:4) | b:2 (1 3 2:4 / 2 1 3:4) | b:4 (2+4:4 / .:4)" },
         deep: { on: 'felt', vol: .4, pan: -.1, room: .5, play: 'b:8' },
         pad: { on: 'glass', top: 3, vol: .22, pan: 0, room: .8, play: 'hold' },
-        star: { on: 'box', vol: .34, pan: .35, room: .8, echo: .35 },
+        star: { on: 'box', vol: .4, pan: .28, room: .8, echo: .35 },
         cello: { on: 'cello', vol: .26, pan: -.3, room: .5 },
       },
       I: { chords: 'Ebadd9 | Abmaj9' },
@@ -515,7 +549,7 @@
       const s = SONGS[name]; if (!s) return; if (Number.isFinite(o.night)) this.night = clamp(o.night, 0, 1); const race = !!s.race && o.beat > 200 && o.beat < 3000 && Number.isFinite(o.t0), w = this.want, kind = race ? 'race' : 'form';
       if (Number.isFinite(o.heat)) this.heat = clamp(o.heat, 0, 1); else if (!w || w.name !== name || w.kind !== kind) this.heat = 0;
       if (w && w.name === name && (w.kind === kind || name === 'finale') && (!race || w.beat === o.beat && Math.abs(w.t0 - o.t0) < 70)) { if (race) { w.t0 = o.t0; if (this.cur?.w === w) this.cur.o.t0 = o.t0; } return; }
-      if (name === 'finale' && w?.name !== 'finale') this.before = w; this.want = { name, kind, beat: race ? o.beat : 0, t0: race ? o.t0 : 0, quick: race && w?.kind === 'race' };
+      if (name === 'finale' && w?.name !== 'finale') this.before = w; this.want = { name, kind, beat: race ? o.beat : 0, t0: race ? o.t0 : 0, quick: race && w?.kind === 'race', from: s.form[o.from] ? o.from : 0 };
     }
     stop(sec = 1.5) { this.want = this.before = null; this.out(sec); }
     out(sec) { if (this.st && this.cur) { this.cur.end(this.at, sec); this.cur = null; } this.sting?.end(this.at || 0, .3); this.sting = null; }
@@ -559,7 +593,7 @@
   }
   let real = false; const hello = () => { real = touched = true; wake(); };
   root.Music = {
-    /* Which room we are in. Calling it again for the same room only brings news: { night: 0..1 }, { heat: 0..1 }, and for a race { beat: ms, t0: Date.now() at beat nought } */
+    /* Which room we are in. Calling it again for the same room only brings news: { night: 0..1 }, { heat: 0..1 }, and for a race { beat: ms, t0: Date.now() at beat nought }. { from: 2 } starts with the third section */
     play(name, o) { boss.play(name, o); if (touched) tick(); }, stop(sec) { boss.stop(sec); },
     night(v) { if (Number.isFinite(v)) boss.night = clamp(v, 0, 1); }, heat(v) { if (Number.isFinite(v)) boss.heat = clamp(v, 0, 1); },
     cue(k) { const n = boss.cue(k); if (touched) tick(); return n; }, duck(v) { v = !!v; if (v === ducks) return; ducks = v; if (c) ease(st.ducked.gain, v ? .3 : 1, v ? .25 : 1.6); }, dip(sec = 1) { this.duck(true); clearTimeout(this.up_); this.up_ = setTimeout(() => this.duck(false), sec * 1000); }, level(v) { vol = clamp(+v || 0, 0, 2); if (c) ease(st.level.gain, vol * LEVEL, .4); },

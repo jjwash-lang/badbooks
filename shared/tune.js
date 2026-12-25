@@ -15,13 +15,13 @@
   /* A syllable: a buzzing source through two resonances, which is what makes it sound like a mouth. */
   function syl(t, len, f0, f1, wave, r1, r2, v) { const o = c.createOscillator(), g = G(0), a = F('bandpass', r1, 4, g), b = F('bandpass', r2, 6, g); o.type = wave; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(30, f1), t + len); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + len * .18); g.gain.setValueAtTime(v, t + len * .6); g.gain.linearRampToValueAtTime(0, t + len); o.connect(a); o.connect(b); o.start(t); o.stop(t + len + .02); }
   const VOW = [[700, 1200], [420, 2000], [320, 2500], [520, 950], [350, 800]], VOICE = [
-    t => { for (let i = 0; i < 5; i++) { const v = VOW[[1, 0, 2, 0, 1][i]], p = 330 + i * 22 + (i === 4 ? 90 : 0); syl(t + i * .1, .09, p, p * 1.08, 'sawtooth', ...v, .16); } }, // Twist, quick and sly
-    t => { syl(t, .3, 300, 280, 'triangle', 420, 700, .5); syl(t + .38, .13, 340, 330, 'triangle', 420, 700, .42); syl(t + .55, .42, 330, 270, 'triangle', 420, 700, .5); }, // Index
+    t => { for (let i = 0; i < 5; i++) { const v = VOW[[1, 0, 2, 0, 1][i]], p = 330 + i * 22 + (i === 4 ? 90 : 0); syl(t + i * .1, .09, p, p * 1.08, 'sawtooth', ...v, .22); } }, // Twist, quick and sly
+    t => { syl(t, .3, 300, 280, 'triangle', 420, 700, .2); syl(t + .38, .13, 340, 330, 'triangle', 420, 700, .17); syl(t + .55, .42, 330, 270, 'triangle', 420, 700, .2); }, // Index
     t => { for (let i = 0; i < 4; i++) syl(t + i * .19, .17, 118 - i * 5, 104 - i * 5, 'sawtooth', 380, 760, .34); }, // Hardback, low and wobbly
     t => { for (let i = 0; i < 7; i++) { const p = 640 + (i % 2 ? 120 : 0) + i * 16; syl(t + i * .062, .055, p, p * 1.12, 'square', 900, 2300, .1); } }, // Dogear, all at once
-    t => { for (const [d, n] of [[0, 6], [.3, 9]]) for (let i = 0; i < n; i++) syl(t + d + i * .024, .021, 170 + i * 9, 190 + i * 9, 'square', 520, 1150, .24); }, // Blurb
-    t => { syl(t, .5, 260, 420, 'sawtooth', 500, 1100, .13); syl(t + .46, .6, 420, 150, 'sawtooth', 640, 1000, .15); }, // Overdue, a yawn
-    t => { for (let i = 0; i < 4; i++) { const p = 1250 + (i === 1 ? 260 : i * 40); syl(t + i * .085, .06, p, p * 1.16, 'triangle', 1700, 3000, .3); } }, // Footnote
+    t => { for (const [d, n] of [[0, 6], [.3, 9]]) for (let i = 0; i < n; i++) syl(t + d + i * .024, .021, 170 + i * 9, 190 + i * 9, 'square', 520, 1150, .3); }, // Blurb
+    t => { syl(t, .5, 260, 420, 'sawtooth', 500, 1100, .17); syl(t + .46, .6, 420, 150, 'sawtooth', 640, 1000, .19); }, // Overdue, a yawn
+    t => { for (let i = 0; i < 4; i++) { const p = 1250 + (i === 1 ? 260 : i * 40); syl(t + i * .085, .06, p, p * 1.16, 'triangle', 1700, 3000, .15); } }, // Footnote
     t => { for (const [d, l] of [[0, .16], [.24, .13], [.42, .3]]) { syl(t + d, l, 390, 330, 'sawtooth', 850, 1500, .3); syl(t + d, l, 197, 166, 'square', 850, 1500, .1); } }, // Spoiler
   ];
   const tone = (t, f0, f1, len, v, wave = 'triangle') => { const o = c.createOscillator(), g = G(0); o.type = wave; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + len); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .006); g.gain.exponentialRampToValueAtTime(.0008, t + len); o.connect(g); o.start(t); o.stop(t + len + .02); }, puff = (t, len, f0, f1, q, v) => { const g = G(0), b = F('bandpass', f0, q, g), s = hiss(b); b.frequency.setValueAtTime(f0, t); b.frequency.exponentialRampToValueAtTime(f1, t + len); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + len * .35); g.gain.linearRampToValueAtTime(0, t + len); s.stop(t + len + .03); };
@@ -38,9 +38,20 @@
     star: t => { [1319, 1760, 2093, 2637].forEach((f, i) => tone(t + i * .055, f, f, .5, .03, 'sine')); puff(t, .5, 5200, 2200, 1.2, .03); },
     tick: t => tone(t, 620, 520, .05, .07), knock: t => { tone(t, 240, 120, .08, .24); tone(t + .12, 230, 110, .08, .2); },
   };
+  /* And the same eight in a word, at most .4 s long: for the picker and their signature move. */
+  const CHIRP = [
+    t => { syl(t, .1, 300, 345, 'sawtooth', ...VOW[1], .15); syl(t + .14, .22, 430, 350, 'sawtooth', ...VOW[0], .17); }, // Twist: mm-hm
+    t => { syl(t, .13, 350, 335, 'triangle', 420, 700, .22); syl(t + .18, .2, 430, 350, 'triangle', 420, 700, .25); }, // Index: hoo-HOO
+    t => { puff(t, .09, 1400, 2600, 1.4, .16); syl(t + .11, .27, 190, 116, 'sawtooth', 420, 820, .34); }, // Hardback: sniff, aww
+    t => { puff(t, .035, 4200, 1800, .9, .34); for (let i = 0; i < 8; i++) syl(t + .09 + i * .032, .028, 150 - i * 5, 118 - i * 4, 'square', 620, 1500, .2); }, // Dogear: snap, and a tongue out
+    t => { for (let i = 0; i < 5; i++) syl(t + i * .022, .019, 150 + i * 6, 165 + i * 6, 'square', 480, 1000, .26); syl(t + .15, .2, 210, 330, 'square', 560, 1250, .2); }, // Blurb: ribbit
+    t => { tone(t, 1250, 1720, .15, .1, 'sine'); tone(t + .17, 1700, 1280, .2, .1, 'sine'); puff(t, .34, 2600, 2300, 3, .02); }, // Overdue: whistles, looking elsewhere
+    t => { syl(t, .06, 1500, 1980, 'triangle', 1800, 3100, .4); tone(t + .09, 1760, 1760, .28, .06, 'sine'); tone(t + .09, 2637, 2637, .22, .035, 'sine'); }, // Footnote: eep, and a small bright idea
+    t => { syl(t, .3, 420, 300, 'sawtooth', 900, 1650, .36); syl(t, .3, 212, 150, 'square', 900, 1650, .13); puff(t, .07, 1800, 900, .8, .1); }, // Spoiler: HONK
+  ];
   const play = f => { if (on && c?.state === 'running' && !document.hidden) try { f(c.currentTime + .01); } catch { } };
   let lent = false; root.Tune = { get on() { return on; }, get lent() { return lent; }, /* sound for one occasion, without writing it down as a wish */ loan(v) { let q; try { q = localStorage[KEY]; } catch { } if (v ? on || q : !lent) return; lent = v; on = v; if (on) wake(); else c?.suspend(); fns.forEach(f => f()); }, hush() { let said; try { said = localStorage[KEY]; } catch { } if (said || !on) return; on = false; c?.suspend(); fns.forEach(f => f()); }, // in company, and nobody has asked for sound: stay quiet, because microphones are open
-     play(k) { S[k] && play(S[k]); }, voice(k) { if (VOICE[k]) { play(VOICE[k]); root.Music?.dip(1); } }, sea() { want = true; if (c) shore(); }, flip() { on = !on; lent = false; try { localStorage[KEY] = on ? 'on' : 'off'; } catch { } if (on) wake(); else c?.suspend(); fns.forEach(f => f()); }, onflip(f) { fns.add(f); f(); }, wake,
+     play(k) { S[k] && play(S[k]); }, voice(k) { if (VOICE[k]) { play(VOICE[k]); root.Music?.dip(1); } }, /* one short word from creature k */ chirp(k) { if (CHIRP[k]) { play(CHIRP[k]); root.Music?.dip(.6); } }, sea() { want = true; if (c) shore(); }, flip() { on = !on; lent = false; try { localStorage[KEY] = on ? 'on' : 'off'; } catch { } if (on) wake(); else c?.suspend(); fns.forEach(f => f()); }, onflip(f) { fns.add(f); f(); }, wake,
     // the little loudspeaker that turns it all off
     button(b) { this.onflip(() => { b.style.setProperty('--s', root.UI.sign(on ? 'loud' : 'mute')); b.setAttribute('aria-pressed', on); b.setAttribute('aria-label', on ? 'Sound is on. Turn it off' : 'Sound is off. Turn it on'); b.title = on ? 'Sound on' : 'Sound off'; }); b.onclick = () => this.flip(); } };
   for (const e of ['pointerdown', 'pointerup', 'click', 'keydown']) addEventListener(e, wake, true); document.addEventListener('visibilitychange', () => { if (!c) return; document.hidden ? c.suspend() : on && c.resume(); });

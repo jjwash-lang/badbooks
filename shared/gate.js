@@ -23,6 +23,8 @@
   const show = async html => { if (document.readyState === 'loading') await new Promise(y => document.addEventListener('DOMContentLoaded', () => setTimeout(y, 0), { once: true })); document.open(); document.write(html); document.close(); };
   if (kept.get()) open(kept.get()).then(show, () => { window.Curtain?.gone(); kept.set(''); door(); }); else door();
 
+  // what the pages behind the door are made of, fetched while the password is being typed
+  const ahead = up => { const v = here.src.split('gate.js')[1] || ''; for (const f of ['faces', 'runners', 'me', 'keep', 'party', 'relay', 'tune', 'lost', 'guide', 'qr']) fetch(up + 'shared/' + f + '.js' + v, { priority: 'low' }).catch(() => { }); };
   function door() {
     const st = document.createElement('style'); st.textContent = `@font-face{font-family:"Jersey 15";src:url(${up}shared/fonts/jersey-15.woff2) format("woff2");font-display:swap}@font-face{font-family:"Playfair Display";font-weight:700;src:url(${up}shared/fonts/playfair-display-700.woff2) format("woff2");font-display:swap}
 :root{color-scheme:dark;--u:3px}@media(max-width:699px),(max-height:560px){:root{--u:2px}}*{box-sizing:border-box;min-width:0}html,body{height:100%}body{margin:0;overflow:hidden;background:linear-gradient(#0b1034,#2b2f6e 60%,#14204a);color:#fff3d6;font:22.5px/1.12 "Jersey 15","Trebuchet MS",sans-serif;font-synthesis:none;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
@@ -47,13 +49,13 @@ header{position:fixed;left:0;right:0;top:max(3.6vh,18px);text-align:center;point
     function fit() { const v = window.visualViewport, side = innerHeight <= 500; $('ask').style.translate = v && !inside && !side ? `0 ${-Math.max(0, Math.round(innerHeight - v.height - v.offsetTop))}px` : ''; }
     function lay() { if (window.Letters) title(); fit(); const side = innerHeight <= 500, a = $('ask'); scene?.size(); scene?.room(document.querySelector('header').getBoundingClientRect().bottom + (side ? -4 : 4), side ? 10 : a.offsetHeight + parseFloat(getComputedStyle(a).bottom) + 14, side ? 386 : 0); }
     window.visualViewport?.addEventListener('resize', fit); window.visualViewport?.addEventListener('scroll', fit); let rs; addEventListener('resize', () => { clearTimeout(rs); rs = setTimeout(lay, 120); });
-    const get = f => new Promise((y, n) => { const s = document.createElement('script'); s.src = up + 'shared/' + f + '?v=72e17519'; s.onload = y; s.onerror = n; document.head.append(s); });
+    const get = (f, row) => new Promise((y, n) => { const s = document.createElement('script'); if (row) s.async = false; /* fetched together, run in order */ s.src = up + 'shared/' + f + '?v=0752d030'; s.onload = y; s.onerror = n; document.head.append(s); });
     get('music.js').then(() => window.Music?.play('door'), () => { }); // next to nothing: a chord, and three notes from the other side
     { const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = '#161e4d'; } // it is night out here, whichever room you were going to
     get('touch.js').catch(() => { }); // the cat's paw, and stars where you tap
     (async () => {
       try { await Promise.all([get('lettering.js'), get('ui.js')]); const r = document.documentElement; r.style.setProperty('--cover', UI.cover()); r.style.setProperty('--vellum', UI.vellum()); r.classList.add('dressed'); lay(); Promise.all(['700 30px "Playfair Display"', '22px "Jersey 15"'].map(f => document.fonts.load(f))).then(lay, () => { }); } catch { }
-      try { await get('three.js'); if (!document.createElement('canvas').getContext('webgl2')) return; for (const f of ['pix.js', 'folk.js', 'island.js', 'door.js']) await get(f); if (inside) return; const d = Door($('view'), calm); scene = window.DOOR = d; lay(); d.start(); document.documentElement.classList.add('up'); } catch (e) { console.warn(e); } // no 3D here: the password still works
+      try { if (!document.createElement('canvas').getContext('webgl2')) return; await Promise.all(['three.js', 'pix.js', 'folk.js', 'island.js', 'door.js'].map(f => get(f, 1))); if (inside) return; const d = Door($('view'), calm); scene = window.DOOR = d; lay(); d.start(); document.documentElement.classList.add('up'); setTimeout(() => ahead(up), 1500); } catch (e) { console.warn(e); } // no 3D here: the password still works
     })();
   }
 })();

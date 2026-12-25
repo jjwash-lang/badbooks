@@ -66,7 +66,7 @@
     // The heap goes in whatever room the title and the password leave, on any shape of screen.
     function aim() {
       const hT = innerHeight, free = Math.max(120, hT - room.top - room.bottom), tan = Math.tan(14 * Math.PI / 180), need = 7.55, wide = tall ? 9.6 : 12.5, d = Math.max(need * hT / free / (2 * tan), wide * hT / (innerWidth - room.side) / (2 * tan)), mid = room.top + free / 2, unit = 2 * tan * d / hT, cy = 3.12 + (mid - hT / 2) * unit, x0 = (tall ? 0 : .2) + room.side / 2 * unit * (1 - ease(clamp(dive, 0, 1))), k = ease(clamp(dive, 0, 1));
-      const p = V(x0 - 1.1 + yaw * 5, cy + d * .075 + lift, d), l = V(x0, cy - .2, 0), p2 = V(.05, Y3 + 1.75, 1.35), l2 = V(.05, Y3 + 1.82, -4); p.lerp(p2, k); l.lerp(l2, Math.min(1, k * 1.25)); cam.position.copy(p); cam.lookAt(l);
+      const p = V(x0 - 1.1 + yaw * 5, cy + d * .075 + lift, d), l = V(x0, cy - .2, 0), p2 = V(.05, Y3 + 1.75, 2.1) /* any nearer and the camera cuts through the picture in the doorway */, l2 = V(.05, Y3 + 1.82, -4); p.lerp(p2, k); l.lerp(l2, Math.min(1, k * 1.25)); cam.position.copy(p); cam.lookAt(l);
     }
     const spark = (x, y, z, n, s = 1) => { if (!calm) for (let i = 0; i < n; i++) Object.assign(bits[bi++ % bits.length], { t0: now + Math.random() * .2, x: x + (Math.random() - .5), y, z, vx: (Math.random() - .5) * 4 * s, vy: (1.6 + Math.random() * 3) * s, vz: 1 + Math.random() * 3 * s, w: Math.random() * 8 }); };
     function step(dt) {
