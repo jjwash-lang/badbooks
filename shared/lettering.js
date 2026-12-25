@@ -2,12 +2,16 @@
   const cv = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, w); c.height = Math.max(1, h); return c; };
   /* --- old type, made of pixels: a real serif face drawn very small with hard edges --- */
   const typeCache = new Map(), scale = cv(1, 1).getContext('2d'), widthOf = (t, s) => { scale.font = `700 ${s}px "Playfair Display",Georgia,serif`; return scale.measureText(t).width; }; // the width tells whether the real face is there yet
+  // The letters are drawn on one sheet that is kept, looked at once, and written down as squares in one go
+  let sheet = null, pen = null; const plain = new Map(), rgb = q => { let v = plain.get(q); if (v === undefined) { scale.fillStyle = '#000'; scale.fillStyle = q; const s = scale.fillStyle, n = /^#[0-9a-f]{6}$/i.test(s) ? parseInt(s.slice(1), 16) : -1; plain.set(q, v = n < 0 ? null : (255 << 24 | (n & 255) << 16 | (n >> 8 & 255) << 8 | n >> 16) >>> 0); } return v; };
   function type(text, size, color, under, cut) {
-    const id = [text, size, color, under, cut, widthOf(text, size)].join('|'); if (typeCache.has(id)) return typeCache.get(id);
-    const f = `700 ${size}px "Playfair Display",Georgia,serif`, m = cv(1, 1).getContext('2d'); m.font = f; const w = Math.ceil(m.measureText(text).width) + 6, h = Math.ceil(size * 1.32), a = cv(w, h), x = a.getContext('2d', { willReadFrequently: true });
-    x.font = f; x.fillText(text, 2, Math.round(size * .98)); const d = x.getImageData(0, 0, w, h), hit = new Uint8Array(w * h); for (let i = 0; i < hit.length; i++) hit[i] = d.data[i * 4 + 3] > (cut ?? (size > 24 && under == null ? 100 : 66)) ? 1 : 0;
-    const out = cv(w, h + (under ? 2 : 0)), y = out.getContext('2d'); if (under) { y.fillStyle = under; for (let i = 0; i < hit.length; i++) if (hit[i]) y.fillRect(i % w, (i / w | 0) + 1, 1, 2); } y.fillStyle = color; for (let i = 0; i < hit.length; i++) if (hit[i]) y.fillRect(i % w, i / w | 0, 1, 1);
-    let l = w, r = 0; for (let i = 0; i < hit.length; i++) if (hit[i]) { l = Math.min(l, i % w); r = Math.max(r, i % w); } const t = cv(r - l + 1, out.height); t.getContext('2d').drawImage(out, -l, 0); typeCache.set(id, t); if (typeCache.size > 60) typeCache.delete(typeCache.keys().next().value); return t;
+    const wide = widthOf(text, size), id = [text, size, color, under, cut, wide].join('|'); if (typeCache.has(id)) return typeCache.get(id);
+    const w = Math.ceil(wide) + 6, h = Math.ceil(size * 1.32); if (!sheet || sheet.width < w || sheet.height < h) { sheet = cv(Math.max(w, sheet?.width || 512), Math.max(h, sheet?.height || 64)); pen = sheet.getContext('2d', { willReadFrequently: true }); } else pen.clearRect(0, 0, sheet.width, sheet.height);
+    pen.font = `700 ${size}px "Playfair Display",Georgia,serif`; pen.fillText(text, 2, Math.round(size * .98)); const d = pen.getImageData(0, 0, w, h).data, lim = cut ?? (size > 24 && under == null ? 100 : 66), hit = new Uint8Array(w * h); let l = w, r = 0; for (let j = 0, i = 0; j < h; j++) for (let a = 0; a < w; a++, i++) if (d[i * 4 + 3] > lim) { hit[i] = 1; if (a < l) l = a; if (a > r) r = a; }
+    const W = Math.max(1, r - l + 1), H = h + (under ? 2 : 0), t = cv(W, H), y = t.getContext('2d'), top = rgb(color), low = under ? rgb(under) : 0;
+    if (top != null && low != null) { const im = y.createImageData(W, H), px = new Uint32Array(im.data.buffer); if (under) for (let j = 0; j < h; j++) for (let a = l; a <= r; a++) if (hit[j * w + a]) px[(j + 1) * W + a - l] = px[(j + 2) * W + a - l] = low; for (let j = 0; j < h; j++) for (let a = l; a <= r; a++) if (hit[j * w + a]) px[j * W + a - l] = top; y.putImageData(im, 0, 0); }
+    else { if (under) { y.fillStyle = under; for (let i = 0; i < hit.length; i++) if (hit[i]) y.fillRect(i % w - l, (i / w | 0) + 1, 1, 2); } y.fillStyle = color; for (let i = 0; i < hit.length; i++) if (hit[i]) y.fillRect(i % w - l, i / w | 0, 1, 1); } // a colour one can see through
+    typeCache.set(id, t); if (typeCache.size > 60) typeCache.delete(typeCache.keys().next().value); return t;
   }
   // Fit it to a width in whole device pixels, so every square stays square.
   function set(el, text, o) {

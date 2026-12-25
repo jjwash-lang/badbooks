@@ -17,7 +17,7 @@
   let opening;
   async function open() {
     const club = code(); if (!club) return null; const v = conf.sdk || 'https://www.gstatic.com/firebasejs/10.12.2/firebase-';
-    if (!window.firebase) { await script(v + 'app-compat.js'); await script(v + 'database-compat.js'); }
+    if (!window.firebase) await script(v + 'app-compat.js'); if (!window.firebase.database) await script(v + 'database-compat.js'); /* one of the two may have failed the time before */
     const app = firebase.apps.length ? firebase.app() : firebase.initializeApp(conf), db = app.database(), all = db.ref('rooms/' + club + '/peers'), mine = all.push(), me = mine.key;
     const peers = new Map(), fns = new Set(), ups = new Set(); let p = {}, up = false, wait, last = 0, heard = Date.now(), asked = 0, left = false; const back = db.ref('.info/serverTimeOffset'), said = () => { asked = 0; heard = Date.now(); tell(); };
     // A dead connection looks alive for a while. Something written that nobody has answered for five seconds means we are cut off, and the games hold still until it is back.

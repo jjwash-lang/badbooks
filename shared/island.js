@@ -60,7 +60,7 @@
      1 on a wide one; x: how far a very wide one pulls the islets apart; cam: where the camera stands (x, h, d) and how far down the horizon is (hz). */
   const EYE = 14 * PI / 180, BEACH = MAP.beach;
   function view(W, H, top, foot) {
-    const a = W / H, k = sm(.8, 1.45, a), x = a > 1.6 ? 1 + (min(a, 2.4) - 1.6) * .42 : 1, f = H / 2 / Math.tan(EYE), low = H <= 500, wide = { x: .3, h: low ? 9.5 : 11, d: low ? 50 : clamp(75 / min(a, 1.6), 43, 62), hz: H * (.5 - (low ? lerp(.15, .112, clamp((H - 310) / 80)) : .175)) }; if (k >= 1) return { W, H, k, x, f, cam: wide, wide };
+    const a = W / H, k = sm(.8, 1.45, a), x = a > 1.6 ? 1 + (min(a, 2.4) - 1.6) * .42 : 1, f = H / 2 / Math.tan(EYE), low = H <= 500 && W > 500, wide = { x: .3, h: low ? 9.5 : 11, d: low ? 50 : clamp(75 / min(a, 1.6), 43, 62), hz: H * (.5 - (low ? lerp(.15, .112, clamp((H - 310) / 80)) : .175)) }; if (k >= 1) return { W, H, k, x, f, cam: wide, wide };
     const u = clamp(min(W / 390, (foot - top) / 372), .6, 2.3), hz = top + 46 * u, th = Math.atan((H / 2 - hz) / f), ph = th + Math.atan((foot - H / 2) / f), zc = f / (TALL.beach[2] * u), h = zc / (cos(th) / Math.tan(ph) + sin(th)), D = h / Math.tan(ph), up = { x: BEACH[0] - (TALL.beach[0] - .5) * W * zc / f, h, d: BEACH[1] + D, hz }, cam = {}; for (const n in up) cam[n] = lerp(up[n], wide[n], k);
     return { W, H, k, x, f, cam, wide, u, back: top + 38 + 94 * u, foot };
   }

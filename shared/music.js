@@ -58,7 +58,7 @@
 
     /* THE DOOR. A chord that never quite settles, and three notes of the island's tune from the other side. */
     door: {
-      tempo: 60, beat: 1, bar: 8, gain: 0.52, loop: 0,
+      tempo: 60, beat: 1, bar: 8, gain: 0.62, loop: 0,
       parts: {
         air: { on: 'glass', vol: .42, pan: -.06, room: .8, shimmer: 1, play: 'hold' },
         low: { on: 'cello', vol: .2, pan: .05, room: .5, play: 'b:7 .' },
@@ -107,17 +107,17 @@
     /* THE BOATHOUSE. "Room for One More". A shanty on a wheezing squeezebox; every third bar it drops off the edge of the key, like a boat off a wave.
        When somebody shouts Lifeboat it all speeds up. */
     lifeboat: {
-      tempo: 88, beat: 3, bar: 6, gain: 0.6, rush: .46, loop: 1,
+      tempo: 88, beat: 3, bar: 6, gain: 0.7, rush: .46, loop: 1,
       parts: {
         whistle: { on: 'whistle', vol: .46, pan: .18, room: .25, echo: .08 },
         squeeze: { on: 'squeeze', vol: .4, pan: -.22, room: .2 },
         fiddle: { on: 'cello', vol: .34, pan: .3, room: .3 },
         reed: { on: 'clarinet', vol: .44, pan: -.1, room: .3 },
         crew: { on: 'crew', vol: .5, pan: 0, room: .35 },
-        bass: { on: 'bass', vol: .72, pan: 0, room: .08, play: 'b:2 . f:2 . | b:2 . f:2 (. / b)' },
+        bass: { on: 'bass', vol: .5, pan: 0, room: .08, play: 'b:2 . f:2 . | b:2 . f:2 (. / b)' },
         chop: { on: 'squeeze', vol: .2, pan: -.22, room: .2, play: '.:2 2+3+4 .:2 2+3+4' },
         wheeze: { on: 'squeeze', top: 3, vol: .2, pan: -.22, room: .3, play: 'hold' },
-        stomp: { on: 'drum', vol: .42, pan: .05, room: .15, heat: [.75, 1.3], play: 'K .:2 B .:2' },
+        stomp: { on: 'drum', vol: .3, pan: .05, room: .15, heat: [.75, 1.3], play: 'K .:2 B .:2' },
         spoons: { on: 'drum', vol: .22, pan: .35, room: .15, heat: [.6, 1.5], play: '.:2 T .:2 T | .:2 T . T T' },
         panic: { on: 'pizz', vol: .42, pan: .3, room: .2, heat: [-.7, 1], play: "1' 2' 3' 4' 3' 2' | 1' 3' 2' 4' 3' 1'" },
         gallop: { on: 'drum', vol: .34, pan: -.3, room: .15, heat: [-.7, 1], play: 'H . H H . H' },
@@ -190,7 +190,7 @@
     /* THE CINEMA BY THE SEA. "Second Feature". A slow foxtrot for the walk home that nobody wants to take yet: a clarinet that has seen this one before,
        a music box for the projector, and a bridge that nearly remembers another tune. It is quiet enough to think through. */
     badly: {
-      tempo: 63, beat: 2, bar: 8, swing: .6, gain: 0.58, sigh: .08, loop: 1,
+      tempo: 63, beat: 2, bar: 8, swing: .6, gain: 0.69, sigh: .08, loop: 1,
       parts: {
         clar: { on: 'clarinet', vol: .44, pan: .14, room: .42, echo: .14 },
         whistle: { on: 'whistle', vol: .3, pan: -.2, room: .5, echo: .2 },
@@ -264,7 +264,7 @@
 
     /* THE GUIDE. "Lamp". One quiet piano, and a middle part where the lamp goes out and there are stars. */
     book: {
-      tempo: 60, beat: 2, bar: 8, gain: 0.64, sigh: .25, loop: 1,
+      tempo: 60, beat: 2, bar: 8, gain: 0.56, sigh: .25, loop: 1,
       parts: {
         right: { on: 'felt', pedal: 1, vol: .72, pan: .12, room: .5, loose: .03 },
         left: { on: 'felt', pedal: 1, vol: .4, pan: -.15, room: .45, loose: .03, play: "b:2 1 (2 3:4 / 3 2:4) | b:3 (2+3:5 / 1 3:4) | b:2 (1 3 2:4 / 2 1 3:4) | b:4 (2+4:4 / .:4)" },
@@ -580,8 +580,10 @@
   const KEY = 'club-snd', LEVEL = 1, boss = new Conductor(), get = (s, k) => { try { return root[s].getItem(k) || ''; } catch { return ''; } }, put = (s, k, v) => { try { v ? root[s].setItem(k, v) : root[s].removeItem(k); } catch { } }, said = () => get('localStorage', KEY);
   let c = null, st = null, touched = false, alive = false, vol = 1, ducks = false, sound = null, last = 0, slow = 0, shut = false, quiet = Date.now() - +get('sessionStorage', 'club-mhush') < 18e5;
   const on = () => { let s; try { s = sound ? sound() : root.Tune ? root.Tune.on : root.Snd ? root.Snd.on : said() !== 'off'; } catch { } return !!s && !(quiet && said() !== 'on' && !root.Tune?.lent); }, ease = (p, v, sec) => p.setTargetAtTime(v, c.currentTime, sec / 3);
+  // Putting the studio together takes a moment (the noise, the room). It is done behind the curtain, silent, so that the first touch only has to say: play
+  function make() { const A = root.AudioContext || root.webkitAudioContext; if (!A) return; try { c = new A(); st = boss.st = new Studio(c); st.level.gain.value = vol * LEVEL; st.ducked.gain.value = ducks ? .3 : 1; } catch { c = null; } }
   function wake() { // only from a touch or a key, which is when the browser allows it
-    if (!on() || !boss.want || document.hidden) return; if (!c) { const A = root.AudioContext || root.webkitAudioContext; if (!A) return; try { c = new A(); st = boss.st = new Studio(c); st.level.gain.value = vol * LEVEL; st.ducked.gain.value = ducks ? .3 : 1; } catch { c = null; return; } } if (c.state !== 'running') c.resume()?.catch?.(() => { });
+    if (!on() || !boss.want || document.hidden) return; if (!c) make(); if (!c) return; if (c.state !== 'running') c.resume()?.catch?.(() => { });
   }
   function tick() {
     const at = performance.now(), gap = (at - last) / 1000; last = at; if (document.hidden) return; const go = touched && !!boss.want && on() || alive && boss.rooms.length > 0 && !boss.want;
@@ -599,6 +601,7 @@
     cue(k) { const n = boss.cue(k); if (touched) tick(); return n; }, duck(v) { v = !!v; if (v === ducks) return; ducks = v; if (c) ease(st.ducked.gain, v ? .3 : 1, v ? .25 : 1.6); }, dip(sec = 1) { this.duck(true); clearTimeout(this.up_); this.up_ = setTimeout(() => this.duck(false), sec * 1000); }, level(v) { vol = clamp(+v || 0, 0, 2); if (c) ease(st.level.gain, vol * LEVEL, .4); },
     follow(f) { sound = f; }, // a page with a sound switch of its own says here how it stands
     hush() { quiet = true; put('sessionStorage', 'club-mhush', '' + Date.now()); if (!said()) dispatchEvent(new Event('club-hush')); }, /* every room's own sounds listen for this */ // other people are here, and their microphones are open: silent until this person turns the sound on by hand
+    loud() { if (on()) return; const b = document.querySelector('#snd'); b?.click(); if (!on()) { b?.click(); put('localStorage', KEY, 'on'); } }, // by the page's own switch, and written down
     get on() { return on(); }, get playing() { return alive && boss.cur ? boss.want?.name + (boss.want?.kind === 'form' ? '' : ':' + boss.want?.kind) : ''; }, ROLL, SONGS,
     get state() { return { ctx: c?.state, alive, want: boss.want, live: st?.live, voices: st && c ? st.voices(c.currentTime) : 0, most: st?.most, made: st?.made, rooms: boss.rooms.length, sec: boss.cur?.sec, bar: boss.cur?.at, heat: boss.heat, night: boss.night, quiet, slow, at: c?.currentTime, cur: boss.cur }; },
     // for checking by eye what nobody can hear: plays into a file instead of the air. `when` is called every tenth of a second with the time and the conductor
@@ -607,12 +610,12 @@
   for (const e of ['pointerdown', 'pointerup', 'keydown', 'click']) { addEventListener(e, hello, true); } addEventListener('click', () => { if (touched) { wake(); tick(); } });
   document.addEventListener('visibilitychange', () => { if (!c) return; if (document.hidden) { if (alive) { alive = false; ease(st.door.gain, 0, .1); } setTimeout(() => { if (document.hidden) c.suspend(); }, 120); } else if (touched && on()) { last = performance.now(); c.resume()?.catch?.(() => { }); } });
   // the front page of a game has no loudspeaker of its own, so there is one in the corner. It presses the game's own
-  let horn = null; function corner() { const P = root.PARTY, own = document.querySelector('#snd'), open = P?.open && document.querySelector(P.open), show = !!own && !own.offsetWidth && !!open?.offsetWidth && !!root.UI?.sign; if (!show) { if (horn) horn.hidden = true; return; } let s; try { s = sound ? sound() : root.Snd?.on; } catch { } s = !!s; if (!horn) { horn = document.createElement('button'); horn.type = 'button'; horn.id = 'horn'; horn.style.cssText = 'position:fixed;z-index:4;right:max(10px,env(safe-area-inset-right));top:max(10px,env(safe-area-inset-top));width:44px;height:44px;min-height:0;padding:0;border:0;cursor:var(--c-paw,pointer);background:#1a1740b0 center/27px no-repeat;box-shadow:0 0 0 3px #0f0c24,inset 0 3px 0 #4a437880;image-rendering:pixelated'; horn.onclick = () => { document.querySelector('#snd').click(); setTimeout(corner, 0); }; document.body.append(horn); } horn.hidden = false; if (horn.dataset.s !== '' + s) { horn.dataset.s = s; horn.style.backgroundImage = root.UI.sign(s ? 'loud' : 'mute'); horn.setAttribute('aria-label', s ? 'Sound is on. Turn it off' : 'Sound is off. Turn it on'); horn.title = s ? 'Sound on' : 'Sound off'; } }
+  let horn = null; function corner() { const P = root.PARTY, own = document.querySelector('#snd'), open = P?.open && document.querySelector(P.open), show = !!own && !own.offsetWidth && !!open?.offsetWidth && !!root.UI?.sign; if (!show) { if (horn) horn.hidden = true; return; } let s; try { s = sound ? sound() : root.Snd?.on; } catch { } s = !!s; if (!horn) { horn = document.createElement('button'); horn.type = 'button'; horn.id = 'horn'; horn.style.cssText = 'position:fixed;z-index:4;right:max(14px,env(safe-area-inset-right));top:max(14px,env(safe-area-inset-top));min-height:0;padding:0;border:0;cursor:var(--c-paw,pointer);background:#1a1740b0 center/27px no-repeat;box-shadow:0 0 0 3px #0f0c24,inset 0 3px 0 #ffffff18;image-rendering:pixelated'; horn.onclick = () => { document.querySelector('#snd').click(); setTimeout(corner, 0); }; document.body.append(horn); } horn.hidden = false; horn.style.width = horn.style.height = (innerHeight < 500 ? 44 : 48) + 'px'; if (horn.dataset.s !== '' + s) { horn.dataset.s = s; horn.style.backgroundImage = root.UI.sign(s ? 'loud' : 'mute'); horn.setAttribute('aria-label', s ? 'Sound is on. Turn it off' : 'Sound is off. Turn it on'); horn.title = s ? 'Sound on' : 'Sound off'; } }
   setInterval(corner, 400);
   setInterval(tick, 100);
   // coming straight from another room where it was playing, the browser may let the next tune start with the curtain. It decides; if it won't, the first touch does it
   addEventListener('pagehide', () => { if (alive) put('sessionStorage', 'club-music', '' + Date.now()); });
-  addEventListener('load', () => { const from = +get('sessionStorage', 'club-music'); put('sessionStorage', 'club-music'); if (Date.now() - from < 2e4 && !touched) { touched = true; wake(); setTimeout(() => { if (!real && c?.state !== 'running') touched = false; }, 900); } if (quiet && !said()) dispatchEvent(new Event('club-hush')); company(); });
+  addEventListener('load', () => { if (!c && on()) make(); const from = +get('sessionStorage', 'club-music'); put('sessionStorage', 'club-music'); if (Date.now() - from < 2e4 && !touched) { touched = true; wake(); setTimeout(() => { if (!real && c?.state !== 'running') touched = false; }, 900); } if (quiet && !said()) dispatchEvent(new Event('club-hush')); company(); });
   // is anybody else here? The same rule as Tune.hush(), looked after here so that no game has to think of it
   async function company() { if (root.Relay?.kind !== 'website') return; let room = null; while (!room) { room = await root.Relay.open().catch(() => null); if (!room) await new Promise(y => setTimeout(y, 8000)); } let alone = 0; const name = q => q && typeof q === 'object' && !!(typeof q.n === 'string' && q.n || typeof q.nm === 'string' && q.nm || Array.isArray(q.me) && q.me[0]), look = e => { if (root.Party?.leading || root.Party?.boss && !root.Party.boss.gone || room.peers().some(p => !p.isMe && !p.sameTab && (name(p.presence) || p.presence?.G))) { alone = -1; root.Music.hush(); } else if (!e && alone >= 0 && ++alone > 3 && quiet) { quiet = false; put('sessionStorage', 'club-mhush'); } }; look(); setInterval(look, 2500); room.onPeers?.(look); }
 })(window);

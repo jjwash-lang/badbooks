@@ -3,10 +3,15 @@
 (function (root) {
   const KEY = 'club-snd'; let on = true, c = null, out, noise, sea = null, gull = 0; try { on = localStorage[KEY] !== 'off'; } catch { } const fns = new Set(), R = Math.random;
   function wake() {
-    if (!on) return; if (c) { if (c.state !== 'running' && !document.hidden) c.resume(); return; } const A = root.AudioContext || root.webkitAudioContext; if (!A) return;
-    c = new A(); out = c.createGain(); out.gain.value = .9; const lim = c.createDynamicsCompressor(); lim.threshold.value = -14; lim.ratio.value = 6; out.connect(lim); lim.connect(c.destination);
-    noise = c.createBuffer(1, c.sampleRate * 5, c.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = R() * 2 - 1; if (want) shore();
+    if (!on) return; if (!c) make(); if (!c) return; if (c.state !== 'running' && !document.hidden) c.resume(); if (want) shore();
   }
+  // made behind the curtain, silent; the first touch only says: play
+  function make() {
+    const A = root.AudioContext || root.webkitAudioContext; if (!A) return;
+    c = new A(); out = c.createGain(); out.gain.value = .9; const lim = c.createDynamicsCompressor(); lim.threshold.value = -14; lim.ratio.value = 6; out.connect(lim); lim.connect(c.destination);
+    noise = c.createBuffer(1, c.sampleRate * 5, c.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = R() * 2 - 1;
+  }
+  addEventListener('load', () => { if (!c && on) make(); });
   let want = false; const G = (v, to = out) => { const g = c.createGain(); g.gain.value = v; g.connect(to); return g; }, F = (type, f, q, to) => { const b = c.createBiquadFilter(); b.type = type; b.frequency.value = f; b.Q.value = q; b.connect(to); return b; }, hiss = (to, rate = 1) => { const s = c.createBufferSource(); s.buffer = noise; s.loop = true; s.playbackRate.value = rate; s.loopStart = R() * 2; s.connect(to); s.start(); return s; };
   // two slow washes, never quite in step, with a little foam on top of each
   function shore() { if (sea || !c) return; const all = G(0); all.gain.linearRampToValueAtTime(1, c.currentTime + 4); sea = { all, s: [] }; [[.083, .05, 420], [.061, .042, 620]].forEach(([f, v, hz], i) => { const low = G(v * .75, all), top = G(v * .1, all), l = c.createOscillator(), a = G(v * .55, low.gain), b = G(v * .1, top.gain); l.frequency.value = f; l.connect(a); l.connect(b); l.start(c.currentTime + i * 3); sea.s.push(l, hiss(F('lowpass', hz, .3, low), .5), hiss(F('bandpass', 2600, .5, top))); }); gull = setTimeout(cry, 9000 + R() * 14000); }
@@ -28,9 +33,9 @@
   const S = {
     turn: t => { puff(t, .42, 900, 2600, .8, .16); puff(t + .34, .2, 2400, 500, .7, .13); tone(t + .56, 130, 70, .09, .12); }, // paper lifts, crosses, lands
     up: t => { [0, .07, .13, .22].forEach((d, i) => tone(t + d, 300 + i * 70 + R() * 30, 520 + i * 80, .07, .055)); }, // things standing up out of the page
-    crack: t => { puff(t, .05, 3000, 1200, .6, .5); tone(t, 210, 60, .16, .4, 'square'); puff(t + .07, .09, 1800, 700, .8, .3); [0, .09, .18, .3].forEach((d, i) => tone(t + .46 + d, [392, 494, 587, 784][i], [392, 494, 587, 784][i], .7, .075)); },
+    crack: t => { puff(t, .05, 3000, 1200, .6, .5); tone(t, 210, 60, .16, .4, 'square'); puff(t + .07, .09, 1800, 700, .8, .3); [0, .09, .18, .3].forEach((d, i) => tone(t + .46 + d, [392, 466, 622, 784][i], [392, 466, 622, 784][i], .7, .075)); },
     stamp: t => { tone(t, 170, 62, .12, .4); puff(t, .05, 900, 400, .7, .22); },
-    show: t => { [0, .1, .2, .34].forEach((d, i) => { const f = [523, 659, 784, 1047][i]; tone(t + d, f, f, .6, .09); tone(t + d, f / 2, f / 2, .5, .05); }); },
+    show: t => { const up = root.Party?.HERE === 'home' ? 1.1225 : 1; /* in the island's key */ [0, .1, .2, .34].forEach((d, i) => { const f = [523, 659, 784, 1047][i] * up; tone(t + d, f, f, .6, .09); tone(t + d, f / 2, f / 2, .5, .05); }); },
     whoosh: t => { puff(t, .75, 300, 1500, .6, .2); puff(t + .3, .7, 1600, 420, .5, .12); }, // a curtain of clouds, water or leaves
     plop: t => { tone(t, 260, 760, .07, .16, 'sine'); puff(t + .02, .16, 1500, 600, .8, .1); tone(t + .13, 420, 980, .05, .06, 'sine'); },
     rustle: t => { for (let i = 0; i < 5; i++) puff(t + i * .055 + R() * .02, .09, 2600 + R() * 1400, 1700, .9, .085 - i * .012); },
@@ -41,12 +46,12 @@
   /* And the same eight in a word, at most .4 s long: for the picker and their signature move. */
   const CHIRP = [
     t => { syl(t, .1, 300, 345, 'sawtooth', ...VOW[1], .15); syl(t + .14, .22, 430, 350, 'sawtooth', ...VOW[0], .17); }, // Twist: mm-hm
-    t => { syl(t, .13, 350, 335, 'triangle', 420, 700, .22); syl(t + .18, .2, 430, 350, 'triangle', 420, 700, .25); }, // Index: hoo-HOO
+    t => { syl(t, .13, 350, 335, 'triangle', 420, 700, .11); syl(t + .18, .2, 430, 350, 'triangle', 420, 700, .125); }, // Index: hoo-HOO
     t => { puff(t, .09, 1400, 2600, 1.4, .16); syl(t + .11, .27, 190, 116, 'sawtooth', 420, 820, .34); }, // Hardback: sniff, aww
     t => { puff(t, .035, 4200, 1800, .9, .34); for (let i = 0; i < 8; i++) syl(t + .09 + i * .032, .028, 150 - i * 5, 118 - i * 4, 'square', 620, 1500, .2); }, // Dogear: snap, and a tongue out
     t => { for (let i = 0; i < 5; i++) syl(t + i * .022, .019, 150 + i * 6, 165 + i * 6, 'square', 480, 1000, .26); syl(t + .15, .2, 210, 330, 'square', 560, 1250, .2); }, // Blurb: ribbit
     t => { tone(t, 1250, 1720, .15, .1, 'sine'); tone(t + .17, 1700, 1280, .2, .1, 'sine'); puff(t, .34, 2600, 2300, 3, .02); }, // Overdue: whistles, looking elsewhere
-    t => { syl(t, .06, 1500, 1980, 'triangle', 1800, 3100, .4); tone(t + .09, 1760, 1760, .28, .06, 'sine'); tone(t + .09, 2637, 2637, .22, .035, 'sine'); }, // Footnote: eep, and a small bright idea
+    t => { syl(t, .06, 1500, 1980, 'triangle', 1800, 3100, .18); tone(t + .09, 1760, 1760, .28, .06, 'sine'); tone(t + .09, 2637, 2637, .22, .035, 'sine'); }, // Footnote: eep, and a small bright idea
     t => { syl(t, .3, 420, 300, 'sawtooth', 900, 1650, .36); syl(t, .3, 212, 150, 'square', 900, 1650, .13); puff(t, .07, 1800, 900, .8, .1); }, // Spoiler: HONK
   ];
   const play = f => { if (on && c?.state === 'running' && !document.hidden) try { f(c.currentTime + .01); } catch { } };
